@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../../contracts/windows-audio-discovery.json" LogicalName="Raccoon.WindowsAudioDiscovery.json" />
+    <Compile Include="../../../desktop/Raccoon.Desktop/Audio/*.cs" Exclude="../../../desktop/Raccoon.Desktop/Audio/Asr*.cs" Link="Audio/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

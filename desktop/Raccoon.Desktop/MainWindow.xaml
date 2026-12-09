@@ -1,0 +1,393 @@
+<Window x:Class="Raccoon.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Raccoon.Desktop"
+        mc:Ignorable="d"
+        Title="浣熊 · 会议助手" Height="820" Width="1100" MinWidth="850" MinHeight="620"
+        Background="#10151D" Foreground="#EDF3F8" FontFamily="Microsoft YaHei UI"
+        Loaded="OnLoaded" Closing="OnClosing" Closed="OnClosed">
+    <Window.Resources>
+      <Style TargetType="TextBox">
+        <Setter Property="ContextMenuService.IsEnabled" Value="False"/>
+        <Setter Property="SpellCheck.IsEnabled" Value="False"/>
+      </Style>
+      <Style TargetType="PasswordBox">
+        <Setter Property="ContextMenuService.IsEnabled" Value="False"/>
+      </Style>
+    </Window.Resources>
+    <Grid>
+    <Grid x:Name="MeetingSurface" Margin="36" Visibility="Collapsed">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel><TextBlock Text="浣熊" FontSize="30" FontWeight="SemiBold"/>
+        <TextBlock Text="会议里的第二视角" Foreground="#94A5B8" Margin="0,10,0,0"/></StackPanel>
+      <Grid Grid.Row="1" Margin="0,30,0,28">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background="#1B2533" CornerRadius="16" Padding="22">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="CloudPanel" IsEnabled="False">
+            <TextBlock Text="云端会议记录" FontSize="23" FontWeight="SemiBold"/>
+            <TextBlock Text="可保存和恢复备注与已确认转写。需要转写时，请打开一条会议记录，再单独开启。"
+              TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,8,0,12"/>
+            <Grid Margin="0,0,0,8">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBox x:Name="EmailBox" AutomationProperties.Name="登录邮箱" MaxLength="320" Padding="6" ToolTip="邮箱"/>
+              <PasswordBox x:Name="PasswordBox" Grid.Column="2" AutomationProperties.Name="登录密码" MaxLength="1024" Padding="6" ToolTip="密码"/>
+              <Button x:Name="LoginButton" Grid.Column="3" Margin="8,0,0,0" Padding="12,4" Content="登录 / 重连" Click="LoginCloud"/>
+            </Grid>
+            <StackPanel x:Name="RecordControls" IsEnabled="False">
+              <WrapPanel Margin="0,2,0,8">
+                <Button Padding="10,4" Content="刷新最近记录" Click="RefreshRecords"/>
+                <Button Margin="8,0,0,0" Padding="10,4" Content="打开所选记录" Click="OpenRecord"/>
+                <Button Margin="8,0,0,0" Padding="10,4" Content="退出云账号" Click="LogoutCloud"/>
+                <Button x:Name="DevicesButton" Margin="8,0,0,0" Padding="10,4" Content="登录设备" Visibility="Collapsed" Click="ToggleDevices"/>
+              </WrapPanel>
+              <StackPanel x:Name="DevicesPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                <ListBox x:Name="DevicesList" AutomationProperties.Name="本账号登录设备" DisplayMemberPath="Label" MaxHeight="108" SelectionChanged="SelectDevice"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <Button Content="刷新设备" Click="RefreshDevices"/>
+                  <Button x:Name="RevokeDeviceButton" Content="撤销所选登录" Margin="8,0,0,0" IsEnabled="False" Click="RevokeDevice"/>
+                </StackPanel>
+                <TextBlock x:Name="DeviceConfirmation" Text="撤销后，该设备需要重新登录。再次点击确认撤销。" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,0"/>
+              </StackPanel>
+              <ListBox x:Name="RecordsBox" AutomationProperties.Name="最近会议记录" DisplayMemberPath="Title" Height="76"/>
+              <TextBlock Text="新会议标题" Margin="0,10,0,4" Foreground="#A9B9CB"/>
+              <TextBox x:Name="TitleBox" AutomationProperties.Name="新会议标题" MaxLength="120" Padding="6"/>
+              <CheckBox x:Name="ConsentBox" Content="我同意将此会议标题和备注保存到云端" Foreground="#EDF3F8" Margin="0,6"/>
+              <Button x:Name="CreateButton" Content="创建记录" HorizontalAlignment="Left" Padding="10,4" Click="CreateRecord"/>
+            </StackPanel>
+            <TextBlock x:Name="MeetingTitle" Text="未打开记录" FontSize="18" Margin="0,14,0,4"/>
+            <TextBlock x:Name="CloudStatus" Text="请登录" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,0,0,6"/>
+            <StackPanel x:Name="LifecyclePanel" Visibility="Collapsed">
+              <WrapPanel>
+                <Button x:Name="PauseResumeButton" Content="暂停会议" Click="PauseResumeMeeting" Padding="8,4"/>
+                <Button x:Name="EndMeetingButton" Content="结束并生成纪要" Click="EndMeeting" Padding="8,4" Margin="6,0,0,0"/>
+                <Button x:Name="CheckSummaryButton" Content="查询纪要" Click="CheckSummary" Padding="8,4" Margin="6,0,0,0"/>
+                <Button x:Name="RetrySummaryButton" Content="重试生成纪要" Click="RetrySummary" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <TextBlock x:Name="LifecycleStatus" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,5"/>
+              <WrapPanel Margin="0,4">
+                <CheckBox x:Name="ExportOverview" Content="概览" IsChecked="True" Foreground="#EDF3F8"/>
+                <CheckBox x:Name="ExportDecisions" Content="决策" IsChecked="True" Foreground="#EDF3F8" Margin="8,0,0,0"/>
+                <CheckBox x:Name="ExportActions" Content="行动项" IsChecked="True" Foreground="#EDF3F8" Margin="8,0,0,0"/>
+                <CheckBox x:Name="ExportQuestions" Content="未决问题" IsChecked="True" Foreground="#EDF3F8" Margin="8,0,0,0"/>
+              </WrapPanel>
+              <WrapPanel Margin="0,4">
+                <Button x:Name="PreviewMarkdownButton" Content="预览 Markdown" Click="PreviewMarkdown" Padding="8,4"/>
+                <Button x:Name="PreviewJsonButton" Content="预览行动项 JSON" Click="PreviewJson" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <StackPanel x:Name="ExportBody" Visibility="Collapsed" Margin="0,4">
+                <TextBox x:Name="ExportText" AutomationProperties.Name="导出预览" TextWrapping="Wrap" IsReadOnly="True"
+                         VerticalScrollBarVisibility="Auto" MaxHeight="200"/>
+                <TextBlock Text="本地副本不受云端删除控制。" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,4"/>
+                <TextBlock Text="输入包含文件名的完整本地路径，再保存为新文件。" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,4"/>
+                <TextBox x:Name="ExportPathBox" AutomationProperties.Name="纪要导出路径" MaxLength="512" Margin="0,0,0,4"/>
+                <Button x:Name="SaveExportButton" Content="保存副本" Click="SaveExport" HorizontalAlignment="Left" Padding="8,4"/>
+              </StackPanel>
+            </StackPanel>
+            <ListBox x:Name="CloudEvents" Height="108" AutomationProperties.Name="已确认的云端事件"/>
+            <TextBox x:Name="NoteBox" AutomationProperties.Name="手动会议备注" IsEnabled="False" MaxLength="2000" Padding="6" TextWrapping="Wrap" Margin="0,8,0,5" ToolTip="输入手动会议备注"/>
+            <Button x:Name="SaveNoteButton" Content="提交备注" IsEnabled="False" HorizontalAlignment="Left" Padding="10,4" Click="SaveNote"/>
+            <StackPanel x:Name="ToolTaskPanel" Visibility="Collapsed" Margin="0,10,0,0">
+              <TextBlock Text="会议待办与工具" FontSize="18" Margin="0,0,0,4"/>
+              <TextBox x:Name="ToolTaskText" MaxLength="550" AutomationProperties.Name="新建会议待办" TextWrapping="Wrap" Padding="6"/>
+              <WrapPanel Margin="0,4,0,0">
+                <Button x:Name="PreviewToolTaskButton" Content="预览待办" Click="PreviewToolTask" Padding="8,4"/>
+                <Button x:Name="LoadToolTasksButton" Content="读取近期操作" Click="LoadToolTasks" Padding="8,4" Margin="6,0,0,0"/>
+                <Button x:Name="LoadRemoteToolsButton" Content="读取可用远程工具" Click="LoadRemoteTools" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <StackPanel x:Name="RemoteToolInputs" Visibility="Collapsed" Margin="0,5,0,0">
+                <ComboBox x:Name="RemoteToolPicker" AutomationProperties.Name="选用远程工具" DisplayMemberPath="Name" SelectionChanged="RemoteToolSelected"/>
+                <TextBox x:Name="RemoteToolSchemaBox" AutomationProperties.Name="远程工具输入结构" IsReadOnly="True" MaxHeight="90"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
+                <TextBlock Text="填写工具参数（JSON）。确认后，这些参数会发送到对应服务。" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBox x:Name="RemoteToolArgs" AutomationProperties.Name="远程工具参数" Text="{}" MaxLength="2048"
+                         AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="80" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
+                <Button x:Name="PreviewRemoteToolButton" Content="预览远程工具调用" Click="PreviewRemoteTool" Padding="8,4"
+                        HorizontalAlignment="Left" Margin="0,4,0,0"/>
+              </StackPanel>
+              <ListBox x:Name="ToolTaskHistory" DisplayMemberPath="Label" MaxHeight="75" SelectionChanged="ToolTaskSelected"
+                       AutomationProperties.Name="会议待办操作记录" Margin="0,5,0,0" Visibility="Collapsed"/>
+              <TextBlock x:Name="ToolTaskPreview" Foreground="#EDF3F8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              <WrapPanel Margin="0,4,0,0">
+                <Button x:Name="ConfirmToolTaskButton" Content="确认并执行" Click="ConfirmToolTask" Padding="8,4"/>
+                <Button x:Name="CancelToolTaskButton" Content="取消操作" Click="CancelToolTask" Padding="8,4" Margin="6,0,0,0"/>
+                <Button x:Name="CheckToolTaskButton" Content="核对结果" Click="CheckToolTask" Padding="8,4" Margin="6,0,0,0"/>
+                <Button x:Name="DismissToolTaskButton" Content="保留记录并返回" Click="DismissToolTask" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <TextBlock x:Name="ToolTaskStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              <TextBox x:Name="RemoteToolResult" Visibility="Collapsed" IsReadOnly="True" AutomationProperties.Name="远程工具结果"
+                       MaxHeight="110" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Separator Margin="0,12,0,8"/>
+            <TextBlock Text="向会议提问" FontSize="18" Margin="0,0,0,4"/>
+            <StackPanel x:Name="KnowledgeSearchPanel" IsEnabled="False" Margin="0,4,0,7">
+              <TextBlock Text="检索已发布的知识库" Foreground="#A9B9CB"/>
+              <Button Content="加载可检索知识库" Click="LoadSearchLibraries" Padding="8,4" HorizontalAlignment="Left" Margin="0,5"/>
+              <ListBox x:Name="SearchLibraryBox" DisplayMemberPath="Name" Height="56" AutomationProperties.Name="问答知识库"
+                       SelectionChanged="SearchLibraryChanged"/>
+              <TextBox x:Name="SearchQueryBox" MaxLength="400" AutomationProperties.Name="知识检索词" Margin="0,5"/>
+              <CheckBox x:Name="ExactWordsBox" Content="仅关键词（不调用云模型）" Foreground="#EDF3F8" Margin="0,0,0,5"/>
+              <WrapPanel>
+                <Button Content="搜索" Click="SearchKnowledgeClick" Padding="8,4"/>
+                <Button Content="打开选中来源" Click="OpenKnowledgeSourceClick" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <ListBox x:Name="SearchHitsBox" DisplayMemberPath="Label" MaxHeight="85" Margin="0,5" AutomationProperties.Name="知识检索结果"/>
+              <TextBlock x:Name="SearchStatus" Foreground="#A9B9CB" TextWrapping="Wrap"/>
+              <TextBlock x:Name="SearchSource" TextWrapping="Wrap"/>
+              <CheckBox x:Name="AskWithKnowledgeBox" Content="提问时使用所选知识库（查询及相关片段会发给云模型）"
+                        Foreground="#EDF3F8" Margin="0,6,0,0" Checked="QuestionKnowledgeChanged" Unchecked="QuestionKnowledgeChanged"/>
+            </StackPanel>
+            <TextBlock Text="提问时仅发送你输入的问题和已保存的近期转写。回答先显示为草稿。" Foreground="#A9B9CB" TextWrapping="Wrap"/>
+            <StackPanel x:Name="QuestionSkillPanel" Visibility="Collapsed" Margin="0,4,0,4">
+              <Button x:Name="LoadQuestionSkillsButton" Content="读取可用 Skill" Click="LoadQuestionSkills" HorizontalAlignment="Left" Padding="8,4"/>
+              <ComboBox x:Name="QuestionSkillPicker" DisplayMemberPath="Label" AutomationProperties.Name="问答 Skill" Margin="0,4,0,0"
+                        SelectionChanged="QuestionSkillChanged" Visibility="Collapsed"/>
+              <TextBlock x:Name="QuestionSkillStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              <ListBox x:Name="QuestionSkillRefs" AutomationProperties.Name="本次发送的 Skill 参考资料" SelectionMode="Multiple" MaxHeight="84"
+                       Visibility="Collapsed" SelectionChanged="QuestionSkillRefsChanged"/>
+              <Button x:Name="ClearQuestionSkillButton" Content="取消选用 Skill" Click="ClearQuestionSkill" HorizontalAlignment="Left"
+                      Visibility="Collapsed" Margin="0,4,0,0" Padding="8,4"/>
+            </StackPanel>
+            <TextBox x:Name="QuestionBox" AutomationProperties.Name="关于会议的问题" MaxLength="1000" Padding="6"
+                TextChanged="QuestionChanged" TextWrapping="Wrap" Margin="0,6,0,5"/>
+            <WrapPanel>
+              <Button x:Name="AskButton" Content="提问" IsEnabled="False" Click="AskMeeting" Padding="10,4"/>
+              <Button x:Name="CancelQuestionButton" Content="取消" IsEnabled="False" Click="CancelQuestion" Padding="10,4" Margin="8,0,0,0"/>
+            </WrapPanel>
+            <TextBlock x:Name="QuestionStatus" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,6,0,0"/>
+            <TextBox x:Name="QuestionAnswer" TextWrapping="Wrap" IsReadOnly="True" Margin="0,6,0,0" Padding="6"
+                AutomationProperties.Name="分析草稿" Visibility="Collapsed"/>
+            <Separator Margin="0,12,0,8"/>
+            <TextBlock Text="主动建议" FontSize="18" Margin="0,0,0,4"/>
+            <TextBlock Text="开启后，新保存的转写可能触发模型分析并使用额度。草稿由你确认后才保存。" Foreground="#A9B9CB" TextWrapping="Wrap"/>
+            <WrapPanel Margin="0,6,0,0">
+              <Button x:Name="EnableInsightsButton" Content="开启主动建议" Click="EnableInsights" IsEnabled="False" Padding="10,4"/>
+              <Button x:Name="DisableInsightsButton" Content="停止" Click="DisableInsights" IsEnabled="False" Margin="8,0,0,0" Padding="10,4"/>
+              <Button x:Name="PublishInsightButton" Content="确认保存建议" Click="SaveInsight" IsEnabled="False" Margin="8,0,0,0" Padding="10,4"/>
+            </WrapPanel>
+            <TextBlock x:Name="InsightStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <TextBox x:Name="InsightDraftBox" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,6,0,0"
+                AutomationProperties.Name="待确认的建议"/>
+            <TextBlock Text="深度分析" FontSize="18" Margin="0,12,0,4"/>
+            <TextBox x:Name="DeepFocusBox" MaxLength="600" Padding="6" TextWrapping="Wrap" TextChanged="DeepFocusChanged"
+                     ToolTip="例如：比较已经讨论的方案，梳理候选决策和行动项" AutomationProperties.Name="深度分析重点"/>
+            <CheckBox x:Name="DeepKnowledgeBox" Foreground="#EDF3F8" Margin="0,6,0,0" Checked="DeepKnowledgeChanged" Unchecked="DeepKnowledgeChanged">
+              <TextBlock Text="使用上方所选的知识库（分析重点与相关片段会发给云模型）" TextWrapping="Wrap"/>
+            </CheckBox>
+            <WrapPanel Margin="0,6,0,0">
+              <Button x:Name="RequestDeepButton" Content="提交深度分析" Click="RequestDeep" IsEnabled="False" Padding="10,4"/>
+              <Button x:Name="SaveDeepButton" Content="保存深度分析" Click="SaveDeep" IsEnabled="False" Margin="8,0,0,0" Padding="10,4"/>
+            </WrapPanel>
+            <TextBlock x:Name="DeepStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <TextBox x:Name="DeepDraftBox" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,6,0,0"
+                AutomationProperties.Name="深度分析草稿"/>
+            <TextBlock x:Name="DeepKnowledgeSources" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,4"/>
+            <ComboBox x:Name="SavedKnowledgeBox" DisplayMemberPath="Label" AutomationProperties.Name="已保存的知识库分析" Margin="0,4"/>
+            <Button Content="打开所选知识库分析" Click="OpenSavedKnowledge" Padding="8,4" HorizontalAlignment="Left"/>
+            <TextBlock Text="候选决策和行动项" FontSize="18" Margin="0,12,0,4"/>
+            <ListBox x:Name="ReviewItemsBox" DisplayMemberPath="Label" SelectionChanged="ReviewItemChanged" MaxHeight="100"
+                      AutomationProperties.Name="选择候选事项"/>
+            <TextBlock x:Name="ReviewOrigin" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <TextBox x:Name="ReviewText" MaxLength="600" Padding="6" TextWrapping="Wrap" Margin="0,4,0,0"
+                     AutomationProperties.Name="编辑需确认的文字" IsEnabled="False"/>
+            <StackPanel x:Name="ReviewActionFields" Visibility="Collapsed">
+              <TextBlock Text="负责人（可留空）" Margin="0,4,0,2"/>
+              <TextBox x:Name="ReviewOwner" MaxLength="120" Padding="6" AutomationProperties.Name="行动项负责人"/>
+              <TextBlock Text="截止时间（可留空）" Margin="0,4,0,2"/>
+              <TextBox x:Name="ReviewDue" MaxLength="120" Padding="6" AutomationProperties.Name="行动项截止时间"/>
+            </StackPanel>
+            <Button x:Name="ConfirmItemButton" Content="确认所选事项" IsEnabled="False" Click="ConfirmReviewItem"
+                    HorizontalAlignment="Left" Padding="10,4" Margin="0,6,0,0"/>
+            <TextBlock x:Name="ReviewStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <Separator Margin="0,12,0,8"/>
+            <StackPanel x:Name="KnowledgePanel" IsEnabled="False">
+              <TextBlock Text="知识库 · 文件" FontSize="18" Margin="0,0,0,6"/>
+              <TextBlock Text="上传后先校验，文件可用后才能进入文档处理。支持 TXT、Markdown、PDF、DOCX，最多 50 MiB。"
+                         Foreground="#A9B9CB" TextWrapping="Wrap"/>
+              <TextBox x:Name="KnowledgeName" AutomationProperties.Name="新知识库名称" MaxLength="120" Margin="0,5"/>
+              <WrapPanel>
+                <Button Content="创建知识库" Click="AddKnowledgeLibrary" Padding="8,4"/>
+                <Button Content="刷新知识库" Click="LoadKnowledgeLibraries" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <ListBox x:Name="KnowledgeLibrariesBox" DisplayMemberPath="Label" AutomationProperties.Name="选择知识库" Height="68" Margin="0,5"
+                       SelectionChanged="ManagedKnowledgeSelectionChanged"/>
+              <StackPanel x:Name="KnowledgeLifecyclePanel" Visibility="Collapsed">
+                <WrapPanel>
+                  <Button x:Name="DisableKnowledgeButton" Content="停用库" Click="DisableKnowledgeLibrary" Padding="8,4" IsEnabled="False"/>
+                  <Button x:Name="ResumeKnowledgeButton" Content="重新启用" Click="ResumeKnowledgeLibrary" Padding="8,4" Margin="6,0,0,0" IsEnabled="False"/>
+                  <Button x:Name="DeleteKnowledgeButton" Content="删除库" Click="DeleteKnowledgeLibrary" Padding="8,4" Margin="6,0,0,0" IsEnabled="False"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,5,0,0">
+                  <Button Content="刷新清理进度" Click="RefreshKnowledgeCleanup" Padding="8,4"/>
+                  <Button Content="重试失败的清理" Click="RetryKnowledgeCleanup" Padding="8,4" Margin="6,0,0,0"/>
+                </WrapPanel>
+                <ListBox x:Name="KnowledgeCleanupBox" DisplayMemberPath="Label" AutomationProperties.Name="清理进度" Height="60" Margin="0,5"/>
+                <Expander Header="整库索引" Foreground="#EDF3F8" Margin="0,4" Expanded="RefreshKnowledgeGenerations">
+                  <StackPanel>
+                    <Button Content="刷新索引代次与对账" Click="RefreshKnowledgeGenerations" Padding="8,4" HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="KnowledgeGenerationStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,5"/>
+                    <StackPanel x:Name="GenerationActions" Visibility="Collapsed">
+                      <TextBlock Text="填写已发布的目标配置版本 ID" Foreground="#A9B9CB"/>
+                      <TextBox x:Name="GenerationReleaseBox" MaxLength="36" AutomationProperties.Name="目标配置版本 ID" Margin="0,4"/>
+                      <CheckBox x:Name="MirrorGenerationBox" Foreground="#EDF3F8" Content="回退窗口内同步新版本到旧索引（消耗额度）"/>
+                      <Button Content="重建索引" Click="StartKnowledgeGeneration" Padding="8,4" HorizontalAlignment="Left" Margin="0,5"/>
+                      <ListBox x:Name="GenerationRunsBox" DisplayMemberPath="Label" Height="70" AutomationProperties.Name="索引重建任务"/>
+                      <WrapPanel Margin="0,5">
+                        <Button Content="切换" Click="ActivateKnowledgeGeneration" Padding="8,4"/>
+                        <Button Content="回退" Click="RollbackKnowledgeGeneration" Padding="8,4" Margin="6,0,0,0"/>
+                        <Button Content="取消重建" Click="CancelKnowledgeGeneration" Padding="8,4" Margin="6,0,0,0"/>
+                        <Button Content="重试" Click="RetryKnowledgeGeneration" Padding="8,4" Margin="6,0,0,0"/>
+                      </WrapPanel>
+                    </StackPanel>
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+              <StackPanel x:Name="ActiveKnowledgePanel" Visibility="Collapsed">
+              <TextBlock Text="填写本地文档的完整路径" Foreground="#A9B9CB" Margin="0,4"/>
+              <TextBox x:Name="KnowledgePath" AutomationProperties.Name="待上传文档路径" MaxLength="512"/>
+              <CheckBox x:Name="KnowledgeConsent" Foreground="#EDF3F8" Content="我同意将此文档上传到所选知识库" Margin="0,5"/>
+              <CheckBox x:Name="KnowledgeAllowDuplicate" Foreground="#EDF3F8" Content="允许再次上传相同内容" Margin="0,2,0,5"/>
+              <WrapPanel>
+                <Button Content="上传并校验" Click="UploadKnowledgeFile" Padding="8,4"/>
+                <Button Content="续传选中文件" Click="ResumeKnowledgeFile" Padding="8,4" Margin="6,0,0,0"/>
+                <Button Content="刷新文件状态" Click="RefreshKnowledgeFiles" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <ListBox x:Name="KnowledgeFilesBox" DisplayMemberPath="Label" AutomationProperties.Name="知识库文件与状态" Height="90" Margin="0,5"/>
+              <StackPanel x:Name="KnowledgeDocumentPanel" Visibility="Collapsed">
+                <WrapPanel>
+                  <Button Content="从选中文件创建草稿" Click="CreateDocumentDraft" Padding="8,4"/>
+                  <Button Content="添加为新版本" Click="AddDocumentDraftVersion" Padding="8,4" Margin="6,0,0,0"/>
+                </WrapPanel>
+                <ListBox x:Name="KnowledgeDraftBox" DisplayMemberPath="Label" Height="76" Margin="0,5"
+                         AutomationProperties.Name="知识文档草稿" SelectionChanged="DraftSelectionChanged"/>
+                <WrapPanel>
+                  <Button Content="查看草稿状态和片段" Click="PreviewDocumentDraft" Padding="8,4"/>
+                  <Button x:Name="NextDraftPageButton" Content="下一页片段" Click="NextDocumentPreviewPage" Visibility="Collapsed"
+                          Padding="8,4" Margin="6,0,0,0"/>
+                  <Button Content="检查索引进度" Click="RefreshDocumentIndex" Padding="8,4" Margin="6,0,0,0"/>
+                  <Button x:Name="DeleteKnowledgeDocumentButton" Content="删除文档" Click="DeleteKnowledgeDocument"
+                          Visibility="Collapsed" Padding="8,4" Margin="6,0,0,0"/>
+                </WrapPanel>
+                <ListBox x:Name="KnowledgePreviewBox" MaxHeight="190" BorderThickness="0" Margin="0,5"
+                         AutomationProperties.Name="草稿来源与正文">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,5" MaxWidth="400">
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="ApproveDraftPanel" Visibility="Collapsed">
+                  <CheckBox x:Name="ApproveDraftBox" Foreground="#EDF3F8">
+                    <TextBlock Text="我已预览此版本，并同意为本文档建立知识索引。" TextWrapping="Wrap"/>
+                  </CheckBox>
+                  <Button x:Name="PublishDraftButton" Content="发布并建立索引" Click="ApproveDocumentDraft"
+                          Padding="8,4" HorizontalAlignment="Left" Margin="0,5"/>
+                </StackPanel>
+              </StackPanel>
+              </StackPanel>
+              <TextBlock x:Name="KnowledgeStatus" Foreground="#A9B9CB" TextWrapping="Wrap"/>
+            </StackPanel>
+          </StackPanel>
+          </ScrollViewer>
+        </Border>
+        <Border Grid.Column="2" Background="#171F2B" CornerRadius="16" Padding="24">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="当前状态" FontSize="18" Margin="0,0,0,24"/>
+            <TextBlock Text="窗口保护" Foreground="#94A5B8"/>
+            <TextBlock x:Name="ProtectionStatus" Text="等待初始化" Margin="0,8,0,5" TextWrapping="Wrap"/>
+            <WrapPanel>
+              <Button Content="紧急隐藏" Click="PrivacyButtonClicked" Padding="9,4"/>
+              <Button Content="打开辅助视图" Click="OpenCompactView" Padding="9,4" Margin="6,0,0,0"/>
+            </WrapPanel>
+            <TextBlock Text="紧急隐藏快捷键" Foreground="#94A5B8" Margin="0,8,0,4"/>
+            <ComboBox x:Name="ShortcutBox" AutomationProperties.Name="紧急隐藏快捷键"/>
+            <CheckBox x:Name="StopCaptureOnHide" Content="隐藏时停止本机采集" IsChecked="True" Foreground="#EDF3F8" Margin="0,5,0,0"/>
+            <TextBlock Text="取消勾选后，已开启的采集会继续，临时预览与分析仍会关闭。"
+                       Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,4"/>
+            <WrapPanel>
+              <Button x:Name="PrivacySaveButton" Content="保存到账号" Click="SavePrivacyPreferences" IsEnabled="False" Padding="8,4"/>
+              <Button x:Name="PrivacyReloadButton" Content="重新加载" Click="ReloadPrivacyPreferences" IsEnabled="False" Padding="8,4" Margin="6,0,0,0"/>
+            </WrapPanel>
+            <TextBlock x:Name="PrivacySettingsStatus" TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,4,0,12"/>
+            <StackPanel x:Name="CaptionSettingsPanel" Visibility="Collapsed" Margin="0,0,0,12">
+              <TextBlock Text="字幕字号" Foreground="#A9B9CB"/>
+              <ComboBox x:Name="CaptionSizeBox" AutomationProperties.Name="字幕字号" Margin="0,4"/>
+              <WrapPanel>
+                <Button Content="保存字幕字号" Click="SaveCaptionSize" Padding="8,4"/>
+                <Button Content="使用上级字号" Click="ResetCaptionSize" Padding="8,4" Margin="6,0,0,0"/>
+                <Button Content="重新读取" Click="ReloadCaptionSize" Padding="8,4" Margin="6,0,0,0"/>
+              </WrapPanel>
+              <TextBlock x:Name="CaptionSettingsStatus" Foreground="#A9B9CB" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Agent 宿主" Foreground="#94A5B8"/>
+            <TextBlock x:Name="HostStatus" Text="尚未连接" FontSize="18" Margin="0,8,0,24" TextWrapping="Wrap"/>
+            <Button x:Name="ConnectButton" Content="连接 Agent 宿主" Click="ConnectHost" HorizontalAlignment="Left"
+              Background="#8DD9BB" Foreground="#10281D" Padding="24,13" BorderThickness="0" FontSize="14"/>
+            <TextBlock x:Name="Detail" Text="首次运行请先在仓库根目录执行 npm run build。" TextWrapping="Wrap"
+              Foreground="#94A5B8" Margin="0,20,0,0" LineHeight="24"/>
+            <Separator Margin="0,10,0,10"/>
+            <TextBlock Text="会前音频检测" FontSize="18" Margin="0,0,0,6"/>
+            <TextBlock Text="点击检测后，请说几句话，并让所选会议播放一段声音。检测音频只在本机处理。"
+               TextWrapping="Wrap" Foreground="#A9B9CB" Margin="0,0,0,8"/>
+            <StackPanel x:Name="AudioSelection">
+              <Button Content="扫描设备与会议软件" Click="ScanAudio" HorizontalAlignment="Left" Padding="9,4" Margin="0,0,0,8"/>
+              <TextBlock Text="麦克风（默认锁定所选设备）" Foreground="#94A5B8" Margin="0,2,0,4"/>
+              <ListBox x:Name="MicBox" AutomationProperties.Name="选择麦克风" DisplayMemberPath="Display" SelectionChanged="AudioSelectionChanged" MaxHeight="80"/>
+              <CheckBox x:Name="FollowDefaultMicBox" Content="跟随 Windows 默认通讯麦克风" Foreground="#EDF3F8"
+                        Checked="AudioRebindPolicyChanged" Unchecked="AudioRebindPolicyChanged" Margin="0,5,0,0"/>
+              <TextBlock Text="会议声音范围" Foreground="#94A5B8" Margin="0,8,0,4"/>
+              <CheckBox x:Name="DeviceMixBox" Content="兼容模式：所选输出设备的全部声音" Foreground="#EDF3F8"
+                        Checked="AudioScopeChanged" Unchecked="AudioScopeChanged" Margin="0,0,0,5"/>
+              <ListBox x:Name="AppBox" AutomationProperties.Name="选择会议软件进程" DisplayMemberPath="Display" SelectionChanged="AudioSelectionChanged" MaxHeight="80"/>
+              <CheckBox x:Name="RebindMeetingAppBox" Content="同一会议软件重启后自动恢复转写" Foreground="#EDF3F8" Margin="0,5,0,0"/>
+              <ListBox x:Name="OutputBox" Visibility="Collapsed" AutomationProperties.Name="选择混音输出设备" MaxHeight="80"
+                        DisplayMemberPath="Display" SelectionChanged="AudioSelectionChanged"/>
+            </StackPanel>
+            <WrapPanel Margin="0,8,0,6">
+              <Button x:Name="StartAudioCheck" Content="开始本地检测" Click="CheckAudio" IsEnabled="False" Padding="9,4"/>
+              <Button x:Name="StopAudioCheck" Content="停止检测" Click="CancelAudioCheck" IsEnabled="False" Padding="9,4" Margin="8,0,0,0"/>
+            </WrapPanel>
+            <TextBlock x:Name="AudioStatus" Text="尚未开始检测" Foreground="#A9B9CB" TextWrapping="Wrap"/>
+            <TextBlock x:Name="MicStatus" TextWrapping="Wrap" Margin="0,6,0,2"/>
+            <TextBlock x:Name="RemoteStatus" TextWrapping="Wrap"/>
+            <Separator Margin="0,12,0,10"/>
+            <TextBlock Text="实时转写" FontSize="18" Margin="0,0,0,6"/>
+            <CheckBox x:Name="AsrConsentBox" Foreground="#EDF3F8" Margin="0,0,0,8" Checked="AsrConsentChanged" Unchecked="AsrConsentChanged">
+              <TextBlock Text="我已告知与会者，并同意将选定音轨发送给云端转写及保存正式字幕。" TextWrapping="Wrap"/>
+            </CheckBox>
+            <WrapPanel>
+              <Button x:Name="StartAsrButton" Content="开始转写" Click="StartTranscription" IsEnabled="False" Padding="9,4"/>
+              <Button x:Name="StopAsrButton" Content="停止转写" Click="StopTranscription" IsEnabled="False" Padding="9,4" Margin="8,0,0,0"/>
+            </WrapPanel>
+            <TextBlock x:Name="AsrStatus" Text="未开始" Foreground="#A9B9CB" Margin="0,6,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="LocalCaption" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <TextBlock x:Name="RemoteCaption" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+      <TextBlock Grid.Row="2" Text="开发版本 0.1.0 · 待保存内容仅保留在内存" Foreground="#7C8DA1" FontSize="12"/>
+    </Grid>
+    <Border x:Name="PrivacyCover" Visibility="Collapsed" Background="#10151D">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="450" Margin="24">
+        <TextBlock x:Name="PrivacyCoverText" TextWrapping="Wrap" FontSize="18"/>
+        <Button Content="检查保护并恢复显示" Click="PrivacyButtonClicked" HorizontalAlignment="Left" Margin="0,14,0,0" Padding="12,6"/>
+      </StackPanel>
+    </Border>
+    <Border x:Name="ExitPrompt" Visibility="Collapsed" Background="#10151D">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="450" Margin="24">
+        <TextBlock Text="仍有待保存的内容或状态。关闭后只能恢复云端已确认的记录。" TextWrapping="Wrap" FontSize="18"/>
+        <WrapPanel Margin="0,14,0,0">
+          <Button Content="继续等待" Click="DismissExitPrompt" Padding="12,6"/>
+          <Button Content="退出" Click="ConfirmExit" Padding="12,6" Margin="8,0,0,0"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,29 @@
+{
+  "project": "raccoon",
+  "environment": "development",
+  "bailian": {
+    "region": "cn-beijing",
+    "workspaceId": "ws-example",
+    "baseUrl": "https://ws-example.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "nativeBaseUrl": "https://ws-example.cn-beijing.maas.aliyuncs.com/api/v1",
+    "localCredentialFile": "<local path to Bailian DPAPI credential>",
+    "embedding": { "model": "text-embedding-v4", "dimensions": 1024 },
+    "rerank": { "model": "qwen3-rerank" },
+    "chat": { "model": "<approved chat model>" },
+    "asr": { "model": "fun-asr-realtime" }
+  },
+  "dashvector": {
+    "region": "cn-shanghai",
+    "endpoint": "vrs-example.dashvector.cn-shanghai.aliyuncs.com",
+    "collection": "example_collection",
+    "dimensions": 1024,
+    "metric": "cosine",
+    "localCredentialFile": "<local path to DashVector DPAPI credential>"
+  },
+  "oss": {
+    "region": "cn-shanghai",
+    "bucket": "example-private-bucket",
+    "endpoint": "oss-cn-shanghai.aliyuncs.com",
+    "runtimeRoleArn": "<runtime role ARN>"
+  }
+}

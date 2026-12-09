@@ -1,0 +1,18 @@
+node_modules/
+dist/
+bin/
+obj/
+.vs/
+.env
+.env.*
+!.env.example
+*.user
+*.dpapi
+*.pem
+coverage/
+artifacts/
+
+# Local cloud inventory and infrastructure bindings
+/config/cloud-resources.dev.json
+/config/ram-oss-policy.dev.json
+/浣熊云资源申请执行记录.md

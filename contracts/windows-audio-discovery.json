@@ -1,0 +1,17 @@
+{
+  "feishu": {
+    "label": "飞书",
+    "executables": ["Feishu"],
+    "publishers": ["Beijing Feishu Technology Co.,Ltd.", "Beijing Feishu Technology Co., Ltd."]
+  },
+  "tencent": {
+    "label": "腾讯会议",
+    "executables": ["wemeetapp", "wemeet", "TencentMeeting"],
+    "publishers": ["Tencent Technology (Shenzhen) Company Limited", "Tencent Technology (Shenzhen) Co., Ltd.", "Tencent Technology(Shenzhen) Company Limited"]
+  },
+  "dingtalk": {
+    "label": "钉钉",
+    "executables": ["DingTalk", "DingTalkLauncher"],
+    "publishers": ["DingTalk (China) Information Technology Co., Ltd.", "DingTalk (China) Information Technology Co.,Ltd.", "Alibaba (China) Co., Ltd.", "DingTalk (China) Information Technology Co.,LTD"]
+  }
+}

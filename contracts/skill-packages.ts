@@ -1,0 +1,14 @@
+export const maxSkillArchiveBytes=2*1024*1024;
+export const maxSkillExpandedBytes=6*1024*1024;
+export const maxSkillContextBytes=64*1024;
+export const skillIdPattern='^[a-z0-9][a-z0-9-]{0,47}$';
+export const skillVersionPattern='^(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})$';
+export const skillHashPattern='^[0-9a-f]{64}$';
+export const skillPermissions=['read-references','read-assets','execute-python'] as const;
+export type SkillPermission=typeof skillPermissions[number];
+export type SkillDependency={name:string;version:string;sha256:string};
+export type SkillFile={path:string;kind:'manifest'|'instruction'|'reference'|'asset'|'script'|'lock';size:number;sha256:string};
+export type SkillManifest={id:string;version:string;title:string;description:string;platform:'any'|'windows';
+  triggers:string[];references:string[];assets:string[];permissions:SkillPermission[];entry?:string;dependencyLockSha256?:string};
+export type SkillIndex={manifest:SkillManifest;files:SkillFile[];dependencies:SkillDependency[];packageSha256:string;archiveSha256:string};
+export type SkillContext={skillId:string;version:string;packageSha256:string;instruction:string;references:{path:string;text:string}[]};

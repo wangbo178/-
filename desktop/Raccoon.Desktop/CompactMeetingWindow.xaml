@@ -1,0 +1,23 @@
+<Window x:Class="Raccoon.Desktop.CompactMeetingWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="浣熊 · 辅助视图" Width="420" Height="290" MinWidth="320" MinHeight="220"
+        WindowStyle="ToolWindow" ShowInTaskbar="False" ShowActivated="False"
+        Background="#172130" Foreground="#EDF3F8" FontFamily="Microsoft YaHei UI">
+  <DockPanel x:Name="ProtectedContent" Visibility="Collapsed" Margin="14">
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <CheckBox Content="置顶" Checked="TogglePin" Unchecked="TogglePin" Foreground="#EDF3F8" VerticalAlignment="Center"/>
+      <Button Content="缩小字号" Click="Smaller" Margin="10,0,0,0" Padding="5,2"/>
+      <Button Content="放大字号" Click="Larger" Margin="5,0,0,0" Padding="5,2"/>
+      <Button Content="紧急隐藏" Click="HidePrivate" Margin="5,0,0,0" Padding="5,2"/>
+    </WrapPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="Reading" TextElement.FontSize="16">
+        <TextBlock x:Name="LocalLine" TextWrapping="Wrap" Margin="0,4"/>
+        <TextBlock x:Name="RemoteLine" TextWrapping="Wrap" Margin="0,4"/>
+        <TextBlock Text="最新建议草稿" FontWeight="SemiBold" Foreground="#A9B9CB" Margin="0,8,0,3"/>
+        <TextBlock x:Name="SuggestionLine" TextWrapping="Wrap"/>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

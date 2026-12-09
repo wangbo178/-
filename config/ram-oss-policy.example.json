@@ -1,0 +1,15 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["oss:ListObjects", "oss:ListMultipartUploads", "oss:GetBucketVersioning", "oss:ListObjectVersions"],
+      "Resource": ["acs:oss:*:*:example-private-bucket"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["oss:GetObject", "oss:PutObject", "oss:DeleteObject", "oss:DeleteObjectVersion", "oss:AbortMultipartUpload", "oss:ListParts"],
+      "Resource": ["acs:oss:*:*:example-private-bucket/*"]
+    }
+  ]
+}
